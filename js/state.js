@@ -14,6 +14,7 @@
     picks: [],
     responses: [],
     audioUrls: {},
+    mergePending: null,
 
     session: null,
     inProgressInfo: null,

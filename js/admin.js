@@ -269,7 +269,7 @@
               <button type="button" class="link-btn" onclick="App.Admin.removeAudio('${p.id}','${a.id}')">削除</button>
             </span>
           </div>
-          <audio controls data-pick="${p.id}" data-audio="${a.id}" style="width:100%;height:32px;"></audio>
+          ${App.Audio.playerHTML(p.id, a.id)}
           <div class="small-dim">${App.esc(a.fileName || '')}</div>
         </div>`).join('');
       const audioBlock = `
@@ -368,7 +368,7 @@
       const p = App.state.picks.find(x => x.id === pickId);
       if(p) p.audios = (p.audios || []).filter(x => x.id !== audioId);
       App.storage.set(App.pkey(App.state.currentProjectId,'picks'), App.state.picks);
-      delete App.state.audioUrls[key];
+      App.Audio.release(key);
       App.toast('削除しました');
       App.render();
     }).catch(function(e){
@@ -400,7 +400,9 @@
     const target = App.state.picks.find(x => x.id === id);
     if(target && target.audios){
       target.audios.forEach(a => {
-        App.Audio.delete(App.Audio.key(App.state.currentProjectId, id, a.id)).catch(function(){});
+        const k = App.Audio.key(App.state.currentProjectId, id, a.id);
+        App.Audio.release(k);
+        App.Audio.delete(k).catch(function(){});
       });
     }
     App.state.picks = App.state.picks.filter(x => x.id !== id);
@@ -691,8 +693,15 @@
       <p class="subtitle">データはこのブラウザ内（localStorage）に保存されています。別のPCへ移す場合や、実験終了後の保管には、ここからバックアップファイルを書き出してください。</p>
       <button class="btn btn-primary btn-block" onclick="App.exportBackup()">バックアップをダウンロード（全プロジェクト）</button>
       <div class="divider"></div>
-      <label class="field-label">バックアップファイルを読み込む（現在のデータは上書きされます）</label>
-      <input type="file" id="importFileInput" accept=".json" onchange="App.Admin.handleImport(this)">
+      <div class="settings-group"><h3>他の端末のバックアップを統合（追加）</h3>
+        <p class="small-dim" style="margin:0 0 12px;line-height:1.7;">別の端末で実施した実験のバックアップを、いま入っているデータに追加します。同じ回答の二重取り込みは自動で除外されます。</p>
+        ${App.Merge.renderPanel()}
+      </div>
+      <div class="divider"></div>
+      <div class="settings-group" style="margin-bottom:0"><h3>バックアップで上書き復元</h3>
+        <label class="field-label">バックアップファイルを読み込む（現在のデータはすべて上書きされます）</label>
+        <input type="file" id="importFileInput" accept=".json" onchange="App.Admin.handleImport(this)">
+      </div>
     `;
   };
   App.Admin.handleImport = function(input){

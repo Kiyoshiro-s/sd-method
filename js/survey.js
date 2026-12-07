@@ -258,7 +258,7 @@
         ${audios.map(a => `
           <div class="audio-item">
             <div class="audio-item-name">${App.esc(a.name)}</div>
-            <audio controls data-pick="${pick.id}" data-audio="${a.id}" style="width:100%;"></audio>
+            ${App.Audio.playerHTML(pick.id, a.id)}
           </div>`).join('')}
       </div>` : '';
     const commentValue = (s.pickComments && s.pickComments[pickId]) || '';

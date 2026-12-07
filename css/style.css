@@ -81,6 +81,14 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
 .audio-item-name{font-size:14px;font-weight:700}
 .audio-item-actions{display:flex;gap:10px}
 .audio-block{margin-top:10px}
+.ap{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg-deep)}
+.ap-btn{width:40px;height:40px;flex-shrink:0;border-radius:50%;border:1.5px solid var(--field);background:#fff;color:var(--text-dim);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ap-btn:hover{border-color:var(--accent);color:var(--accent)}
+.ap-play{background:var(--accent);border-color:var(--accent);color:#fff}
+.ap-play:hover{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff}
+.ap-seek{flex:1;min-width:0;accent-color:var(--accent);height:24px}
+.ap-time{font-size:12px;color:var(--text-dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ap-err{background:transparent;border-style:dashed}
 .audio-error{font-size:13px;color:var(--danger);margin-top:6px}
 audio{width:100%}
 

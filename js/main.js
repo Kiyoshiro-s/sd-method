@@ -23,42 +23,36 @@
     App.hydrateAudio();
   };
 
-  function showAudioError(el, msg){
-    if(el.parentNode && el.parentNode.querySelector('.audio-error')) return;
-    const warn = document.createElement('div');
-    warn.className = 'audio-error';
-    warn.textContent = '⚠ ' + msg;
-    el.insertAdjacentElement('afterend', warn);
-    el.style.display = 'none';
-  }
-
   App.hydrateAudio = function(){
-    const els = document.querySelectorAll('audio[data-pick]');
-    els.forEach(function(el){
-      const pickId = el.getAttribute('data-pick');
-      const audioId = el.getAttribute('data-audio');
-      const cacheKey = App.Audio.key(App.state.currentProjectId, pickId, audioId);
-      if(App.state.audioUrls[cacheKey]){
-        if(el.getAttribute('src') !== App.state.audioUrls[cacheKey]) el.src = App.state.audioUrls[cacheKey];
-        return;
-      }
+    document.querySelectorAll('.ap').forEach(function(ap){
+      const key = App.Audio.keyOf(ap);
+      const el = App.Audio.getEl(key);
+      if(el.getAttribute('src') || el.__loading || el.__error) return;
+      if(App.state.audioUrls[key]){ el.src = App.state.audioUrls[key]; return; }
       if(!window.indexedDB){
-        showAudioError(el, 'このブラウザ環境では音源機能が使えません（IndexedDB非対応）。');
+        el.__error = 'このブラウザ環境では音源機能が使えません（IndexedDB非対応）。';
         return;
       }
-      App.Audio.get(cacheKey).then(function(blob){
+      el.__loading = true;
+      App.Audio.get(key).then(function(blob){
+        el.__loading = false;
         if(!blob){
-          showAudioError(el, '音源データが見つかりません。管理画面で再アップロードしてください。');
-          return;
+          el.__error = '音源データが見つかりません。管理画面で再アップロードしてください。';
+        }else{
+          const url = URL.createObjectURL(blob);
+          App.state.audioUrls[key] = url;
+          el.src = url;
         }
-        const url = URL.createObjectURL(blob);
-        App.state.audioUrls[cacheKey] = url;
-        el.src = url;
+        App.Audio.refreshUI();
       }).catch(function(e){
         console.error('audio load failed', e);
-        showAudioError(el, '音源を読み込めませんでした。index.html を直接開いている場合は、簡易サーバー経由で開いてください（同梱のREADME参照）。');
+        el.__loading = false;
+        el.__error = '音源を読み込めませんでした。index.html を直接開いている場合は、簡易サーバー経由で開いてください（同梱のREADME参照）。';
+        App.Audio.refreshUI();
       });
     });
+    App.Audio.pauseOrphans();
+    App.Audio.refreshUI();
   };
 
   App.boot = function(){

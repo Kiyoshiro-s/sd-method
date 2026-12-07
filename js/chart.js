@@ -26,7 +26,7 @@
     const startAngle = -Math.PI / 2;
 
     let grid = '';
-    const levels = 4;
+    const levels = Math.max(2, Math.round(max - min));  // 5段階→4本、7段階→6本（1リング＝1段階）
     for(let lvl = 1; lvl <= levels; lvl++){
       const r = radius * (lvl / levels);
       const pts = [];
@@ -34,6 +34,12 @@
         pts.push(polarPoint(cx, cy, r, startAngle + i * angleStep).join(','));
       }
       grid += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="var(--grid-line,#3a4a66)" stroke-width="1" opacity="' + (lvl===levels?0.7:0.32) + '"/>';
+    }
+
+    // 目盛りの数値（真上の軸に沿って、最小値の外側から最大値まで）
+    let ringLabels = '';
+    for(let lvl = 1; lvl <= levels; lvl++){
+      ringLabels += '<text x="'+(cx+3)+'" y="'+(cy - radius * (lvl / levels) + 3)+'" font-size="8" fill="var(--axis-label,#3A4656)" opacity="0.75" font-family="var(--font-mono, monospace)">'+(min + lvl * (max - min) / levels)+'</text>';
     }
 
     let axisLines = '';
@@ -69,7 +75,7 @@
 
     const pad = 50;
     return '<svg viewBox="'+(-pad)+' 0 '+(size+pad*2)+' '+size+'" width="100%" style="max-width:'+(size+pad*2)+'px;display:block;margin:0 auto;" role="img">'
-      + grid + axisLines + seriesSvg + axisLabels + '</svg>';
+      + grid + axisLines + seriesSvg + ringLabels + axisLabels + '</svg>';
   };
 
   // 片側の評価語（左の語）を軸にするため、値を反転（外側ほど左の語に近い）
